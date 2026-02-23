@@ -1,0 +1,1 @@
+Remove-Item -Recurse -Force "node_modules\.vite" -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force ".vite" -ErrorAction SilentlyContinue; Remove-Item -Recurse -Force "dist" -ErrorAction SilentlyContinue; Write-Host "缓存已清除"

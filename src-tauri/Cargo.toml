@@ -1,0 +1,68 @@
+[package]
+name = "nextxiangqi"
+version = "0.1.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2021"
+default-run = "nextxiangqi"
+autobins = false
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "nextxiangqi_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# 只构建主二进制，排除 benchmark 和 yolo_probe
+[[bin]]
+name = "nextxiangqi"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "process", "io-util", "sync", "time", "macros"] }
+dirs = "6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }
+imageproc = "0.25"
+ndarray = "0.17"
+ort = { version = "2.0.0-rc.11", features = ["ndarray", "directml"] }
+anyhow = "1"
+log = "0.4"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+tauri-plugin-dialog = "2.6.0"
+simplelog = "0.12"
+num_cpus = "1.16"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Threading",
+    "Win32_Graphics_Dwm",
+    "Win32_Storage_Xps",
+    "Win32_System_SystemServices",
+    "Win32_UI_HiDpi",
+] }
+
+[profile.release]
+strip = true          # 移除调试符号
+lto = true            # 链接时优化
+opt-level = "z"       # 优化二进制大小
+codegen-units = 1     # 更好的优化（编译慢但体积小）
+panic = "abort"       # 减少panic处理代码
+

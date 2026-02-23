@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextXiangqi 图标设计器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .preview-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        #iconCanvas {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 100%;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .control-group input,
+        .control-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .control-group input:focus,
+        .control-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .preset-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .preset-btn {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .preset-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: #004085;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 NextXiangqi 图标设计器</h1>
+        
+        <div class="preview-section">
+            <canvas id="iconCanvas" width="512" height="512"></canvas>
+        </div>
+        
+        <div class="preset-buttons">
+            <button class="preset-btn" onclick="applyPreset('modern')">现代风格</button>
+            <button class="preset-btn" onclick="applyPreset('gradient')">渐变风格</button>
+            <button class="preset-btn" onclick="applyPreset('flat')">扁平风格</button>
+            <button class="preset-btn" onclick="applyPreset('neon')">霓虹风格</button>
+            <button class="preset-btn" onclick="applyPreset('minimal')">极简风格</button>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>主色调</label>
+                <input type="color" id="primaryColor" value="#667eea">
+            </div>
+            <div class="control-group">
+                <label>次色调</label>
+                <input type="color" id="secondaryColor" value="#764ba2">
+            </div>
+            <div class="control-group">
+                <label>文字颜色</label>
+                <input type="color" id="textColor" value="#ffffff">
+            </div>
+            <div class="control-group">
+                <label>风格</label>
+                <select id="styleSelect">
+                    <option value="gradient">渐变</option>
+                    <option value="flat">扁平</option>
+                    <option value="glass">玻璃拟态</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-primary" onclick="drawIcon()">🎨 重新绘制</button>
+            <button class="btn-primary" onclick="downloadPNG()">💾 下载 PNG</button>
+            <button class="btn-secondary" onclick="randomColors()">🎲 随机配色</button>
+        </div>
+        
+        <div class="info">
+            <strong>使用说明：</strong><br>
+            1. 选择预设风格或自定义颜色<br>
+            2. 点击"重新绘制"查看效果<br>
+            3. 满意后点击"下载 PNG"保存为 icon.png<br>
+            4. 将下载的 icon.png 放到 src-tauri/icons/ 目录<br>
+            5. 运行 python tools\png_to_ico_multi.py 转换为 ICO
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('iconCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 预设配色方案
+        const presets = {
+            modern: { primary: '#667eea', secondary: '#764ba2', text: '#ffffff', style: 'gradient' },
+            gradient: { primary: '#f093fb', secondary: '#f5576c', text: '#ffffff', style: 'gradient' },
+            flat: { primary: '#e74c3c', secondary: '#c0392b', text: '#ffffff', style: 'flat' },
+            neon: { primary: '#00f2fe', secondary: '#4facfe', text: '#000000', style: 'gradient' },
+            minimal: { primary: '#2c3e50', secondary: '#34495e', text: '#ecf0f1', style: 'flat' }
+        };
+        
+        function applyPreset(name) {
+            const preset = presets[name];
+            document.getElementById('primaryColor').value = preset.primary;
+            document.getElementById('secondaryColor').value = preset.secondary;
+            document.getElementById('textColor').value = preset.text;
+            document.getElementById('styleSelect').value = preset.style;
+            drawIcon();
+        }
+        
+        function randomColors() {
+            const randomColor = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            document.getElementById('primaryColor').value = randomColor();
+            document.getElementById('secondaryColor').value = randomColor();
+            drawIcon();
+        }
+        
+        function drawIcon() {
+            const size = 512;
+            const primary = document.getElementById('primaryColor').value;
+            const secondary = document.getElementById('secondaryColor').value;
+            const textColor = document.getElementById('textColor').value;
+            const style = document.getElementById('styleSelect').value;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, size, size);
+            
+            if (style === 'gradient') {
+                // 渐变背景
+                const gradient = ctx.createLinearGradient(0, 0, size, size);
+                gradient.addColorStop(0, primary);
+                gradient.addColorStop(1, secondary);
+                ctx.fillStyle = gradient;
+                
+                // 圆角矩形或圆形背景
+                ctx.beginPath();
+                ctx.roundRect(0, 0, size, size, size * 0.15);
+                ctx.fill();
+                
+                // 添加光泽效果
+                const shine = ctx.createLinearGradient(0, 0, 0, size / 2);
+                shine.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+                shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = shine;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, size, size / 2, [size * 0.15, size * 0.15, 0, 0]);
+                ctx.fill();
+                
+            } else if (style === 'flat') {
+                // 扁平背景
+                ctx.fillStyle = primary;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, size, size, size * 0.15);
+                ctx.fill();
+                
+            } else if (style === 'glass') {
+                // 玻璃拟态背景
+                const gradient = ctx.createLinearGradient(0, 0, size, size);
+                gradient.addColorStop(0, primary + 'CC');
+                gradient.addColorStop(1, secondary + 'CC');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, size, size, size * 0.15);
+                ctx.fill();
+                
+                // 边框
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            
+            // 绘制棋盘装饰
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 2;
+            const margin = size * 0.15;
+            const gridSize = (size - margin * 2) / 8;
+            
+            // 绘制简化的棋盘网格
+            for (let i = 0; i < 4; i++) {
+                const x = margin + gridSize * (2 + i);
+                ctx.beginPath();
+                ctx.moveTo(x, margin + gridSize * 2);
+                ctx.lineTo(x, size - margin - gridSize * 2);
+                ctx.stroke();
+            }
+            
+            for (let i = 0; i < 4; i++) {
+                const y = margin + gridSize * (2 + i);
+                ctx.beginPath();
+                ctx.moveTo(margin + gridSize * 2, y);
+                ctx.lineTo(size - margin - gridSize * 2, y);
+                ctx.stroke();
+            }
+            
+            // 绘制中心圆形
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const radius = size * 0.32;
+            
+            // 阴影
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+            ctx.shadowBlur = 20;
+            ctx.shadowOffsetY = 10;
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 重置阴影
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+            
+            // 圆形边框
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // 内圈装饰
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.85, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // 绘制"将"字
+            ctx.fillStyle = primary;
+            ctx.font = `bold ${size * 0.35}px "SimHei", "Microsoft YaHei", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // 添加文字阴影
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetY = 2;
+            
+            ctx.fillText('将', centerX, centerY);
+            
+            // 重置阴影
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+        }
+        
+        function downloadPNG() {
+            const link = document.createElement('a');
+            link.download = 'icon.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 初始化
+        drawIcon();
+    </script>
+</body>
+</html>
